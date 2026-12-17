@@ -23,6 +23,20 @@ from .schemas import ExtractedNotification
 _PHONE_CANDIDATE_PATTERN = re.compile(
     r"(?<![A-Za-z0-9])\+?[0-9](?:[0-9 ().-]*[0-9])?(?![A-Za-z0-9])"
 )
+_RESPONSE_FIELDS = {
+    "channel": "channel",
+    "type": "channel",
+    "method": "channel",
+    "recipient": "recipient",
+    "to": "recipient",
+    "destination": "recipient",
+    "body": "body",
+    "message": "body",
+    "text": "body",
+    "subject": "subject",
+    "missing_fields": "missing_fields",
+    "is_valid": "is_valid",
+}
 
 
 class LLMExtractor:
@@ -134,8 +148,21 @@ class LLMExtractor:
         if not isinstance(extracted_data, dict):
             raise ExtractionError("LLM response content was not a JSON object")
 
+        normalized_data: dict[str, Any] = {}
+        for key, value in extracted_data.items():
+            field = (
+                _RESPONSE_FIELDS.get(key.casefold()) if isinstance(key, str) else None
+            )
+            if field is None:
+                continue
+            if field in normalized_data and normalized_data[field] != value:
+                raise ExtractionError(
+                    f"LLM response contained conflicting values for {field}"
+                )
+            normalized_data[field] = value
+
         try:
-            return ExtractedNotification.model_validate(extracted_data)
+            extracted = ExtractedNotification.model_validate(normalized_data)
         except ValidationError as exc:
             error_fields = sorted(
                 {
@@ -149,6 +176,13 @@ class LLMExtractor:
                 f"(invalid field(s): {fields})"
             ) from exc
 
+        if not extracted.is_valid:
+            raise ExtractionError(
+                "Extraction is incomplete; missing fields: "
+                + ", ".join(extracted.missing_fields)
+            )
+        return extracted
+
     @staticmethod
     def _validate_recipient_grounding(
         extracted: ExtractedNotification, user_input: str
@@ -157,11 +191,12 @@ class LLMExtractor:
             return
 
         if extracted.channel == "email":
-            email_characters = r"A-Za-z0-9.!#$%&'*+/=?^_`{|}~-"
+            email_characters = r"A-Za-z0-9!#$%&'*+/=?^_`{|}~@-"
             recipient_pattern = re.compile(
-                r"(?<![" + email_characters + r"])"
+                r"(?<![." + email_characters + r"])"
                 + re.escape(extracted.recipient)
-                + r"(?![" + email_characters + r"])",
+                + r"(?![" + email_characters + r"])"
+                + r"(?!\.[." + email_characters + r"])",
                 re.IGNORECASE,
             )
             grounded = recipient_pattern.search(user_input) is not None
