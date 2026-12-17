@@ -1,0 +1,19 @@
+app/services/llm_extractor.py
+  s_74265585cefd52::t_470c6275d396ab 26-39,151-163,165,179-185,194,196,198-199
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "50bd0b29daab80be71e735926866b055d564cea3",
+  "prompts": {},
+  "sessions": {
+    "s_74265585cefd52": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "625b1849-db35-411a-b28f-908bf1db2a16",
+        "model": "unknown"
+      },
+      "human_author": "Pablo Fariña <pablo.farina@sngular.com>"
+    }
+  }
+}
