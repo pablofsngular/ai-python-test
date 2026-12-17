@@ -1,0 +1,25 @@
+app/core/config.py
+  s_74265585cefd52::t_ba1318f33fc6e7 11-12
+app/services/llm_extractor.py
+  s_74265585cefd52::t_ed0cc90d292e8d 70,100
+app/services/prompts.py
+  s_74265585cefd52::t_0b078e3a341bc7 3-5,46
+app/tests/test_processing.py
+  s_74265585cefd52::t_f5509f55d501eb 103
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "a42f8ab90209ec4d9434b9f7f1f5c9ab67f8a187",
+  "prompts": {},
+  "sessions": {
+    "s_74265585cefd52": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "625b1849-db35-411a-b28f-908bf1db2a16",
+        "model": "unknown"
+      },
+      "human_author": "Pablo Fariña <pablo.farina@sngular.com>"
+    }
+  }
+}
