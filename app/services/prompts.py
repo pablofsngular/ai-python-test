@@ -10,8 +10,11 @@ Reglas de extracción:
 - No inventes correos, teléfonos, nombres, canales, asuntos ni mensajes.
 - Incluye un dato solo si aparece en user_input o se deduce claramente de él.
 - Si un dato no está disponible o no puede deducirse claramente, usa null.
+- channel solo puede ser email o sms.
 - Si channel es email, recipient debe ser una dirección de correo válida
   presente literalmente en user_input; en caso contrario, usa null.
+- Si channel es sms, recipient debe ser un teléfono válido presente en
+  user_input; en caso contrario, usa null.
 - channel, recipient y body son necesarios. subject es opcional; usa null si
   no se especifica.
 - missing_fields debe enumerar, en ese orden, los campos necesarios que sean

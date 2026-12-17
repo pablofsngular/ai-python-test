@@ -1,5 +1,5 @@
 import re
-from typing import Self
+from typing import Literal, Self
 
 from pydantic import (
     BaseModel,
@@ -16,6 +16,9 @@ _EMAIL_PATTERN = re.compile(
     r"(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+"
     r"[A-Za-z]{2,63}"
 )
+_PHONE_PATTERN = re.compile(r"\+?[0-9](?:[0-9 ().-]*[0-9])?")
+_CONTROL_CHARACTER_PATTERN = re.compile(r"[\x00-\x09\x0b-\x1f\x7f]")
+_INVISIBLE_SEPARATOR_PATTERN = re.compile("[\u200b\u2060\ufeff]")
 _PROMPT_INJECTION_PATTERN = re.compile(
     r"<\|(?:im_start|im_sep|system|developer|assistant)\|>"
     r"|(?m:^\s*(?:system|developer)\s*:)"
@@ -44,7 +47,7 @@ _PROMPT_INJECTION_PATTERN = re.compile(
 class ExtractedNotification(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
-    channel: str | None = None
+    channel: Literal["email", "sms"] | None = None
     recipient: str | None = None
     subject: str | None = None
     body: str | None = None
@@ -56,20 +59,20 @@ class ExtractedNotification(BaseModel):
     def normalize_text(cls, value: object, info: ValidationInfo) -> object:
         if isinstance(value, str):
             normalized = value.replace("\r\n", "\n").replace("\r", "\n")
-            if info.field_name == "body":
+            normalized = _INVISIBLE_SEPARATOR_PATTERN.sub("", normalized)
+            if info.field_name == "channel":
+                normalized = re.sub(r"[ \t]+", " ", normalized).strip().casefold()
+            elif info.field_name == "body":
+                normalized = _CONTROL_CHARACTER_PATTERN.sub(" ", normalized)
                 normalized = "\n".join(
-                    line.strip() for line in normalized.split("\n")
+                    re.sub(r" {2,}", " ", line).strip()
+                    for line in normalized.split("\n")
                 )
                 normalized = re.sub(r"\n{3,}", "\n\n", normalized).strip()
             else:
-                normalized = normalized.strip()
+                normalized = re.sub(r"[ \t]+", " ", normalized).strip()
             return normalized or None
         return value
-
-    @field_validator("channel")
-    @classmethod
-    def normalize_channel(cls, value: str | None) -> str | None:
-        return value.casefold() if value is not None else None
 
     @field_validator("channel", "recipient", "subject")
     @classmethod
@@ -87,15 +90,21 @@ class ExtractedNotification(BaseModel):
 
     @field_validator("recipient")
     @classmethod
-    def validate_email_recipient(
+    def validate_channel_recipient(
         cls, value: str | None, info: ValidationInfo
     ) -> str | None:
-        if (
-            info.data.get("channel") == "email"
-            and value is not None
-            and _EMAIL_PATTERN.fullmatch(value) is None
-        ):
+        if value is None:
+            return value
+
+        channel = info.data.get("channel")
+        if channel == "email" and _EMAIL_PATTERN.fullmatch(value) is None:
             raise ValueError("recipient must be a valid email address for email")
+        if channel == "sms":
+            digit_count = sum(
+                character.isascii() and character.isdigit() for character in value
+            )
+            if _PHONE_PATTERN.fullmatch(value) is None or not 7 <= digit_count <= 15:
+                raise ValueError("recipient must be a valid phone number for sms")
         return value
 
     @model_validator(mode="after")

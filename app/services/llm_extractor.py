@@ -1,3 +1,4 @@
+import re
 from typing import Any
 
 import httpx
@@ -14,6 +15,10 @@ from ..core.config import settings
 from .errors import ExtractionError
 from .prompts import build_extraction_messages
 from .schemas import ExtractedNotification
+
+_PHONE_CANDIDATE_PATTERN = re.compile(
+    r"(?<![A-Za-z0-9])\+?[0-9](?:[0-9 ().-]*[0-9])?(?![A-Za-z0-9])"
+)
 
 
 def _is_retryable_error(error: BaseException) -> bool:
@@ -156,9 +161,31 @@ class LLMExtractor:
     ) -> None:
         if extracted.recipient is None:
             return
-        normalized_input = " ".join(user_input.casefold().split())
-        normalized_recipient = " ".join(extracted.recipient.casefold().split())
-        if normalized_recipient not in normalized_input:
+
+        if extracted.channel == "email":
+            email_characters = r"A-Za-z0-9.!#$%&'*+/=?^_`{|}~-"
+            recipient_pattern = re.compile(
+                r"(?<![" + email_characters + r"])"
+                + re.escape(extracted.recipient)
+                + r"(?![" + email_characters + r"])",
+                re.IGNORECASE,
+            )
+            grounded = recipient_pattern.search(user_input) is not None
+        elif extracted.channel == "sms":
+            recipient_digits = "".join(
+                character for character in extracted.recipient if character.isdigit()
+            )
+            grounded = any(
+                "".join(
+                    character for character in match.group() if character.isdigit()
+                )
+                == recipient_digits
+                for match in _PHONE_CANDIDATE_PATTERN.finditer(user_input)
+            )
+        else:
+            raise ExtractionError("Extracted notification channel is unsupported")
+
+        if not grounded:
             raise ExtractionError(
                 "Extracted recipient was not present in the user input"
             )
