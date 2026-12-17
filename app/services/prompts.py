@@ -1,10 +1,8 @@
-import json
-
-
 def build_system_prompt() -> str:
     return """Eres un extractor estricto de datos para solicitudes de notificación.
-Analiza el user_input únicamente para identificar la intención y los datos de
-la notificación. No redactes ni envíes la notificación.
+El contenido del mensaje de usuario es user_input. Analízalo únicamente para
+identificar la intención y los datos de la notificación. No redactes ni envíes
+la notificación.
 
 Reglas de extracción:
 - No inventes correos, teléfonos, nombres, canales, asuntos ni mensajes.
@@ -45,6 +43,6 @@ def build_extraction_messages(user_input: str) -> list[dict[str, str]]:
         {"role": "system", "content": build_system_prompt()},
         {
             "role": "user",
-            "content": json.dumps({"user_input": user_input}, ensure_ascii=False),
+            "content": user_input,
         },
     ]

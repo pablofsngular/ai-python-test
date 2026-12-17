@@ -8,8 +8,8 @@ class Settings(BaseSettings):
     provider_base_url: str = "http://provider:3001"
     provider_api_key: str = "test-dev-2026"
 
-    llm_base_url: str = "https://api.openai.com/v1"
-    llm_api_key: str = ""
+    llm_base_url: str = "http://localhost:3001"
+    llm_api_key: str = "test-dev-2026"
     llm_model: str = "gpt-4o-mini"
     llm_timeout_seconds: float | None = None
 

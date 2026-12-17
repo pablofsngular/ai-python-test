@@ -67,9 +67,7 @@ class LLMExtractor:
             "model": self.model,
             "messages": build_extraction_messages(user_input),
         }
-        headers = (
-            {"Authorization": f"Bearer {self.api_key}"} if self.api_key else {}
-        )
+        headers = {"X-API-Key": self.api_key}
 
         try:
             async for attempt in AsyncRetrying(
@@ -99,7 +97,7 @@ class LLMExtractor:
     async def _post(
         self, payload: dict[str, Any], headers: dict[str, str]
     ) -> httpx.Response:
-        endpoint = f"{self.base_url}/chat/completions"
+        endpoint = f"{self.base_url}/v1/ai/extract"
         if self._client is not None:
             return await self._client.post(
                 endpoint,
