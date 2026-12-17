@@ -1,0 +1,35 @@
+app/api/routes.py
+  s_540b209128dfe4::t_b0871b28314dca 1-2,5,25,56-99
+app/main.py
+  s_540b209128dfe4::t_231747fdea4fe3 1,12,18,25-37
+app/services/__init__.py
+  s_540b209128dfe4::t_46d477623278ff 1,3,5,12-14
+app/services/errors.py
+  s_540b209128dfe4::t_43b5e57bb5f1ea 3-6
+app/services/llm_extractor.py
+  s_540b209128dfe4::t_e474fbaa8f7dd1 14-17,20,76
+app/services/processor.py
+  s_540b209128dfe4::t_0e59ebb7c82d79 1-62
+app/services/provider_client.py
+  s_540b209128dfe4::t_d1dc7e0a059332 1-97
+app/services/retry.py
+  s_540b209128dfe4::t_c0ab1524ef5ecd 1-9
+app/tests/test_processing.py
+  s_540b209128dfe4::t_c3c0de0f58dd6f 1-263
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "ba735bac4a3215388bb28b903b5ecf7d72d1ba97",
+  "prompts": {},
+  "sessions": {
+    "s_540b209128dfe4": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "04f1649c-6548-4d99-a248-d03c2859017c",
+        "model": "unknown"
+      },
+      "human_author": "Pablo Fariña <pablo.farina@sngular.com>"
+    }
+  }
+}
