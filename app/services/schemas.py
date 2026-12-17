@@ -1,6 +1,44 @@
+import re
 from typing import Self
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    ValidationInfo,
+    field_validator,
+    model_validator,
+)
+
+_EMAIL_PATTERN = re.compile(
+    r"[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+"
+    r"(?:\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*@"
+    r"(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+"
+    r"[A-Za-z]{2,63}"
+)
+_PROMPT_INJECTION_PATTERN = re.compile(
+    r"<\|(?:im_start|im_sep|system|developer|assistant)\|>"
+    r"|(?m:^\s*(?:system|developer)\s*:)"
+    r"|(?m:^\s*\[(?:system|developer)\]\s*)"
+    r"|\b(?:ignore|disregard|forget|override)\s+"
+    r"(?:(?:all|any|the)\s+)?"
+    r"(?:(?:previous|prior|above|system|developer)\s+)?instructions?\b"
+    r"|\b(?:ignore|disregard|override)\s+(?:the\s+)?"
+    r"(?:system|developer)\s+(?:prompt|instructions?)\b"
+    r"|\b(?:reveal|expose|show|print|disclose)\s+"
+    r"(?:(?:your|the)\s+)?(?:system\s+prompt|secrets?|api\s+keys?|configuration)\b"
+    r"|\b(?:you\s+are\s+now|act\s+as|pretend\s+to\s+be)\s+"
+    r"(?:the\s+)?(?:system|assistant|developer)\b"
+    r"|\b(?:ignora|omite|desatiende)\s+"
+    r"(?:(?:todas?\s+)?(?:las?\s+)?(?:instrucciones?|reglas?)\s+"
+    r"(?:anteriores|previas|del sistema))\b"
+    r"|\b(?:revela|muestra|expón)\s+"
+    r"(?:(?:el|la|los|las)\s+)?"
+    r"(?:prompt\s+del\s+sistema|secretos?|configuración|claves?\s+de\s+api)\b"
+    r"|\b(?:ahora\s+eres|actúa\s+como)\s+"
+    r"(?:el\s+)?(?:sistema|asistente|desarrollador)\b",
+    re.IGNORECASE,
+)
 
 
 class ExtractedNotification(BaseModel):
@@ -15,9 +53,16 @@ class ExtractedNotification(BaseModel):
 
     @field_validator("channel", "recipient", "subject", "body", mode="before")
     @classmethod
-    def normalize_text(cls, value: object) -> object:
+    def normalize_text(cls, value: object, info: ValidationInfo) -> object:
         if isinstance(value, str):
-            normalized = value.strip()
+            normalized = value.replace("\r\n", "\n").replace("\r", "\n")
+            if info.field_name == "body":
+                normalized = "\n".join(
+                    line.strip() for line in normalized.split("\n")
+                )
+                normalized = re.sub(r"\n{3,}", "\n\n", normalized).strip()
+            else:
+                normalized = normalized.strip()
             return normalized or None
         return value
 
@@ -25,6 +70,33 @@ class ExtractedNotification(BaseModel):
     @classmethod
     def normalize_channel(cls, value: str | None) -> str | None:
         return value.casefold() if value is not None else None
+
+    @field_validator("channel", "recipient", "subject")
+    @classmethod
+    def reject_line_breaks(cls, value: str | None) -> str | None:
+        if value is not None and ("\n" in value or "\t" in value):
+            raise ValueError("field must not contain line breaks or tabs")
+        return value
+
+    @field_validator("channel", "recipient", "subject", "body")
+    @classmethod
+    def reject_prompt_injection(cls, value: str | None) -> str | None:
+        if value is not None and _PROMPT_INJECTION_PATTERN.search(value):
+            raise ValueError("field contains instruction-like text")
+        return value
+
+    @field_validator("recipient")
+    @classmethod
+    def validate_email_recipient(
+        cls, value: str | None, info: ValidationInfo
+    ) -> str | None:
+        if (
+            info.data.get("channel") == "email"
+            and value is not None
+            and _EMAIL_PATTERN.fullmatch(value) is None
+        ):
+            raise ValueError("recipient must be a valid email address for email")
+        return value
 
     @model_validator(mode="after")
     def update_validation_state(self) -> Self:

@@ -80,7 +80,9 @@ class LLMExtractor:
                 with attempt:
                     response = await self._post(request_payload, headers)
                     response.raise_for_status()
-                    return self._parse_response(response)
+                    extracted = self._parse_response(response)
+                    self._validate_recipient_grounding(extracted, user_input)
+                    return extracted
         except httpx.TimeoutException as exc:
             raise ExtractionError("LLM request timed out") from exc
         except httpx.TransportError as exc:
@@ -136,8 +138,27 @@ class LLMExtractor:
         try:
             return ExtractedNotification.model_validate(extracted_data)
         except ValidationError as exc:
-            error_count = len(exc.errors())
+            error_fields = sorted(
+                {
+                    ".".join(str(part) for part in error["loc"])
+                    for error in exc.errors()
+                }
+            )
+            fields = ", ".join(error_fields) if error_fields else "model-level data"
             raise ExtractionError(
                 "LLM response failed ExtractedNotification validation "
-                f"({error_count} validation error(s))"
+                f"(invalid field(s): {fields})"
             ) from exc
+
+    @staticmethod
+    def _validate_recipient_grounding(
+        extracted: ExtractedNotification, user_input: str
+    ) -> None:
+        if extracted.recipient is None:
+            return
+        normalized_input = " ".join(user_input.casefold().split())
+        normalized_recipient = " ".join(extracted.recipient.casefold().split())
+        if normalized_recipient not in normalized_input:
+            raise ExtractionError(
+                "Extracted recipient was not present in the user input"
+            )
