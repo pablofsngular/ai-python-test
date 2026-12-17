@@ -11,22 +11,18 @@ from tenacity import (
     wait_exponential,
 )
 
-from ..core.config import settings
+if __package__ and __package__.startswith("app."):
+    from ..core.config import settings
+else:
+    from core.config import settings
 from .errors import ExtractionError
 from .prompts import build_extraction_messages
+from .retry import is_retryable_http_error
 from .schemas import ExtractedNotification
 
 _PHONE_CANDIDATE_PATTERN = re.compile(
     r"(?<![A-Za-z0-9])\+?[0-9](?:[0-9 ().-]*[0-9])?(?![A-Za-z0-9])"
 )
-
-
-def _is_retryable_error(error: BaseException) -> bool:
-    if isinstance(error, (httpx.TimeoutException, httpx.TransportError)):
-        return True
-    return isinstance(error, httpx.HTTPStatusError) and (
-        error.response.status_code == 429 or error.response.status_code >= 500
-    )
 
 
 class LLMExtractor:
@@ -77,7 +73,7 @@ class LLMExtractor:
 
         try:
             async for attempt in AsyncRetrying(
-                retry=retry_if_exception(_is_retryable_error),
+                retry=retry_if_exception(is_retryable_http_error),
                 stop=stop_after_attempt(self.max_retries + 1),
                 wait=wait_exponential(multiplier=0.25, max=2),
                 reraise=True,
