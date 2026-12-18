@@ -1,0 +1,19 @@
+app/ports.py
+  s_3d527801584466::t_0d63b74034a1ce 1-16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "67df53e8528f7759c8c363cadb334df5e3afff15",
+  "prompts": {},
+  "sessions": {
+    "s_3d527801584466": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "dd684c1b-b5b6-403a-b7dc-25b89eb4986a",
+        "model": "unknown"
+      },
+      "human_author": "Pablo Fariña <pablo.farina@sngular.com>"
+    }
+  }
+}
