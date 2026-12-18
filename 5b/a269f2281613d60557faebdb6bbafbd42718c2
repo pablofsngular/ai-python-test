@@ -1,0 +1,23 @@
+app/api/dependencies.py
+  s_3d527801584466::t_e7d4881f4d020a 5,8,16-22
+app/api/routes.py
+  s_3d527801584466::t_82408a09755eed 14-15,23-24,70,80
+app/services/processor.py
+  s_3d527801584466::t_96950cc36d6cd0 6,9,20-21
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "5ba269f2281613d60557faebdb6bbafbd42718c2",
+  "prompts": {},
+  "sessions": {
+    "s_3d527801584466": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "dd684c1b-b5b6-403a-b7dc-25b89eb4986a",
+        "model": "unknown"
+      },
+      "human_author": "Pablo Fariña <pablo.farina@sngular.com>"
+    }
+  }
+}
