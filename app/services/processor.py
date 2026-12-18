@@ -3,12 +3,12 @@ import logging
 
 if __package__ and __package__.startswith("app."):
     from ..domain import NotificationRequest, RequestRepository
+    from ..ports import NotificationExtractorPort, NotificationSenderPort
 else:
     from domain import NotificationRequest, RequestRepository
+    from ports import NotificationExtractorPort, NotificationSenderPort
 
 from .errors import ExtractionError, ProviderError
-from .llm_extractor import LLMExtractor
-from .provider_client import ProviderClient
 
 logger = logging.getLogger(__name__)
 
@@ -17,8 +17,8 @@ class NotificationProcessor:
     def __init__(
         self,
         repository: RequestRepository,
-        extractor: LLMExtractor,
-        provider: ProviderClient,
+        extractor: NotificationExtractorPort,
+        provider: NotificationSenderPort,
         max_concurrent_tasks: int,
     ) -> None:
         if max_concurrent_tasks <= 0:

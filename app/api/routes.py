@@ -11,7 +11,8 @@ if __package__ and __package__.startswith("app."):
         RequestRepository,
         RequestStatusResponse,
     )
-    from .dependencies import get_repository
+    from ..services.processor import NotificationProcessor
+    from .dependencies import get_processor, get_repository
 else:
     from domain import (
         RequestCreate,
@@ -19,7 +20,8 @@ else:
         RequestRepository,
         RequestStatusResponse,
     )
-    from api.dependencies import get_repository
+    from services.processor import NotificationProcessor
+    from api.dependencies import get_processor, get_repository
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -65,6 +67,7 @@ async def process_request(
     request_id: str,
     http_request: Request,
     repository: Annotated[RequestRepository, Depends(get_repository)],
+    processor: Annotated[NotificationProcessor, Depends(get_processor)],
 ) -> RequestStatusResponse:
     request, acquired = await repository.try_acquire_for_processing(request_id)
     if request is None:
@@ -74,7 +77,7 @@ async def process_request(
         )
 
     if acquired:
-        processing = http_request.app.state.processor.process(request)
+        processing = processor.process(request)
         try:
             task = asyncio.create_task(processing)
         except Exception:
