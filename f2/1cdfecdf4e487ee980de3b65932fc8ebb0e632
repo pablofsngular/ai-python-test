@@ -1,0 +1,19 @@
+app/tests/test_provider_contract.py
+  s_3d527801584466::t_d34a69114ddf95 1-238
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "f21cdfecdf4e487ee980de3b65932fc8ebb0e632",
+  "prompts": {},
+  "sessions": {
+    "s_3d527801584466": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "dd684c1b-b5b6-403a-b7dc-25b89eb4986a",
+        "model": "unknown"
+      },
+      "human_author": "Pablo Fariña <pablo.farina@sngular.com>"
+    }
+  }
+}
