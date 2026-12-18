@@ -100,7 +100,7 @@ async def test_provider_raises_after_retries_are_exhausted(failure: str) -> None
 @pytest.mark.asyncio
 async def test_endpoint_runs_real_extraction_and_provider_clients() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
-        if request.url.path == "/chat/completions":
+        if request.url.path == "/v1/ai/extract":
             return httpx.Response(
                 200,
                 json={
