@@ -1,0 +1,19 @@
+app/tests/test_processor_fakes.py
+  s_3d527801584466::t_0c1df2b78f160e 1-222
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "1078421945c08bbab80dc581c8ddecb2df1547f5",
+  "prompts": {},
+  "sessions": {
+    "s_3d527801584466": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "dd684c1b-b5b6-403a-b7dc-25b89eb4986a",
+        "model": "unknown"
+      },
+      "human_author": "Pablo Fariña <pablo.farina@sngular.com>"
+    }
+  }
+}
