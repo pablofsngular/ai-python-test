@@ -1,0 +1,23 @@
+app/tests/test_provider_contract.py
+  s_3d527801584466::t_3a2493191a8ee9 75-78,113-118,137,175,177,192
+provider/app.py
+  s_3d527801584466::t_64b990bbc17d56 172-173,199-207
+provider/responses.py
+  s_3d527801584466::t_4c0143ddb96323 2-6,15,20-22,24,26-28,33-41,43,45,50-53,55-58,60-64,69-72,74,76-80
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "94bc02cb5378429ea8e768fe2be2fd71d1d4d306",
+  "prompts": {},
+  "sessions": {
+    "s_3d527801584466": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "dd684c1b-b5b6-403a-b7dc-25b89eb4986a",
+        "model": "unknown"
+      },
+      "human_author": "Pablo Fariña <pablo.farina@sngular.com>"
+    }
+  }
+}
